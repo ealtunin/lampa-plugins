@@ -17,7 +17,7 @@
     var DEF = { b: 100, c: 100, s: 100 };
     var LIM = { b: [50, 250], c: [50, 150], s: [0, 200] };
     var STEP = 5;
-    var HIDE_MS = 4000;
+    var HIDE_MS = 5500;
 
     function load() {
         try {
