@@ -3,7 +3,7 @@
  * v2: автоскрытие иконки, управление с пульта
  *
  * Планшет: тап по солнцу -> ползунки.
- * ТВ/пульт: кнопка с солнцем в нижней панели плеера, либо жёлтая кнопка пульта / клавиша B.
+ * ТВ/пульт: кнопка с солнцем в нижней панели плеера, либо кнопка 0 / жёлтая кнопка пульта / клавиша B.
  *   В открытой панели: Влево/Вправо - значение, Вверх/Вниз - выбор строки,
  *   OK - закрыть (или нажать "Сброс"), Назад - закрыть.
  */
@@ -18,6 +18,7 @@
     var LIM = { b: [50, 250], c: [50, 150], s: [0, 200] };
     var STEP = 5;
     var HIDE_MS = 5500;
+    var DEBUG_KEYS = false; // true = показывать на экране коды нажатых кнопок пульта
 
     function load() {
         try {
@@ -156,13 +157,34 @@
         return c === 27 || c === 8 || c === 4 || c === 10009 || c === 461 || c === 166 || e.key === 'Escape' || e.key === 'GoBack';
     }
 
+    // Кнопки быстрого вызова: 0 на пульте, жёлтая (разные коды у разных ТВ), клавиша B
+    function isToggleKey(e) {
+        var c = e.keyCode;
+        return c === 48 || c === 96 || c === 66 || c === 405 || c === 185 ||
+               e.key === 'ColorF2Yellow' || e.key === 'Yellow' || e.key === 'ProgYellow';
+    }
+
+    function debugToast(e) {
+        var t = document.getElementById('pb-debug');
+        if (!t) {
+            t = document.createElement('div');
+            t.id = 'pb-debug';
+            t.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99999;background:rgba(0,0,0,.8);color:#fff;font:18px sans-serif;padding:10px 14px;border-radius:8px;';
+            document.body.appendChild(t);
+        }
+        t.textContent = 'keyCode=' + e.keyCode + '  key=' + e.key + '  code=' + e.code;
+        clearTimeout(t._h);
+        t._h = setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4000);
+    }
+
     function onKey(e) {
+        if (DEBUG_KEYS) debugToast(e);
         if (!root) return;
         var c = e.keyCode;
 
         if (!isOpen()) {
             // быстрый вызов: жёлтая кнопка пульта (405) или клавиша B
-            if (c === 405 || c === 66) {
+            if (isToggleKey(e)) {
                 stopKey(e);
                 toggle();
             }
@@ -172,7 +194,7 @@
         wake();
 
         if (isBack(e)) { stopKey(e); closePanel(); return; }
-        if (c === 405 || c === 66) { stopKey(e); closePanel(); return; }
+        if (isToggleKey(e)) { stopKey(e); closePanel(); return; }
 
         if (c === 38) { stopKey(e); setFocus(focusIdx - 1); return; }
         if (c === 40) { stopKey(e); setFocus(focusIdx + 1); return; }
